@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos | Mi Marca</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- PALETA DE COLORES Y VARIABLES --- */
+        :root {
+            --primary-text: #2c3e50; --secondary-text: #7f8c8d; --background-light: #f4f7f6;
+            --background-white: #ffffff; --accent-green: #25d366; --discount-red: #e74c3c;
+            --border-color: #dcdde1; --shadow: 0 4px 15px rgba(0,0,0,0.08);
+            --font-family: 'Poppins', sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: var(--font-family); margin: 0; background-color: var(--background-light); color: var(--primary-text); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        h1, h2, h3 { font-weight: 700; }
+        .hidden { display: none !important; }
+
+        /* --- HEADER --- */
+        .header { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center; color: var(--background-white); border-bottom: 1px solid var(--border-color); position: relative; }
+        .header .container { text-align: center; padding: 60px 20px; }
+        .header-content h1 { font-size: 2.8rem; margin-bottom: 10px; }
+        .header-content p { font-size: 1.2rem; color: rgba(255,255,255,0.9); margin-bottom: 25px; }
+        .header-controls { position: absolute; top: 20px; right: 20px; }
+
+        /* --- SECCIÓN DE CATEGORÍAS --- */
+        .categories { padding: 60px 20px; text-align: center; }
+        .categories h2 { font-size: 2rem; margin-bottom: 40px; color: var(--primary-text); }
+        .categories-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 30px; list-style: none; padding: 0; margin: 0; }
+        .category-item { background-color: var(--background-white); padding: 20px; border-radius: 10px; border: 1px solid var(--border-color); font-weight: 500; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--primary-text); width: 120px; cursor: pointer; }
+        .category-item:hover { border-color: var(--accent-green); color: var(--accent-green); transform: translateY(-5px); box-shadow: var(--shadow); }
+        .admin-mode .category-item { cursor: pointer; }
+        .category-item img { width: 50px; height: 50px; object-fit: contain; }
+
+        /* --- VISTA DE CATEGORÍA --- */
+        .category-view { padding: 0 20px 80px 20px; }
+        .category-view .container { display: flex; flex-direction: column; align-items: center; }
+        .category-view h2 { font-size: 2rem; margin-bottom: 20px; color: var(--primary-text); }
+        .back-button { background-color: var(--secondary-text); margin-bottom: 30px; }
+        .back-button:hover { background-color: #5d6d7e; }
+
+        /* --- SECCIÓN DE PRODUCTOS --- */
+        .catalog { padding: 0 20px 80px 20px; }
+        .catalog h2 { text-align: center; font-size: 2rem; margin-bottom: 40px; color: var(--primary-text); }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .product-card { background-color: var(--background-white); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; position: relative; text-align: center; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .product-card img { width: 100%; height: 220px; object-fit: cover; }
+        .discount-badge { position: absolute; top: 10px; right: 10px; background-color: var(--discount-red); color: var(--background-white); padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; font-weight: 700; }
+        .price-tag { position: absolute; top: 10px; left: 10px; background-color: var(--accent-green); color: var(--background-white); padding: 5px 10px; border-radius: 5px; font-size: 0.9rem; font-weight: 700; }
+        .product-card h3 { font-size: 1.2rem; margin: 15px 0 5px 0; padding: 0 15px; color: var(--primary-text); }
+        .product-card p { font-size: 0.9rem; color: var(--secondary-text); padding: 0 15px 20px 15px; margin: 0; }
+        .admin-mode .product-card img { cursor: pointer; }
+
+        /* --- MODALES --- */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: var(--background-white); padding: 30px; border-radius: 10px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal-content h3 { margin-bottom: 20px; color: var(--primary-text); }
+        .modal-content .form-group { margin-bottom: 20px; text-align: left; }
+        .modal-content label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--primary-text); }
+        .modal-content input, .modal-content textarea, .modal-content select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 5px; font-family: var(--font-family); }
+        .modal-buttons { margin-top: 25px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .modal-buttons button { margin: 0; padding: 12px 20px; border: none; border-radius: 5px; color: white; cursor: pointer; font-weight: 600; }
+        .modal-buttons .confirm-btn, .modal-buttons .update-btn { background-color: var(--accent-green); }
+        .modal-buttons .delete-btn { background-color: var(--discount-red); }
+        .modal-buttons .edit-btn { background-color: #3498db; }
+        .modal-buttons .cancel-btn { background-color: var(--secondary-text); }
+        .discount-group { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .discount-group input[type="checkbox"] { width: auto; margin: 0; }
+        .discount-group label { margin: 0; font-weight: normal; }
+        .error-message { color: var(--discount-red); font-size: 0.9rem; margin-top: 10px; text-align: center; min-height: 20px; }
+
+        /* --- BOTONES --- */
+        .cta-button { display: inline-block; background-color: var(--accent-green); color: var(--background-white); padding: 14px 28px; text-decoration: none; border-radius: 5px; font-weight: 600; border: none; cursor: pointer; transition: background-color 0.3s ease; }
+        .cta-button:hover { background-color: #128c7e; }
+        .cta-button.add-button { background-color: var(--primary-text); margin-bottom: 30px; }
+        .cta-button.add-button:hover { background-color: #1a252f; }
+        
+        /* --- CONTACTO Y FOOTER --- */
+        .contact { text-align: center; padding: 60px 20px; background-color: var(--background-white); }
+        .contact h2 { margin-bottom: 15px; }
+        .contact p { color: var(--secondary-text); }
+        .contact .whatsapp-link { color: var(--accent-green); font-weight: 600; text-decoration: none; }
+        .footer { text-align: center; padding: 20px; background-color: var(--primary-text); color: var(--background-light); font-size: 0.9rem; } 
+ /* --- ESTILOS PARA IMÁGENES DE FONDO EN CATEGORÍAS --- */
+.category-item {
+    /* El color de fondo es un respaldo si la imagen tarda en cargar */
+    background-color: var(--background-white);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    /* Añadimos una capa semitransparente para que el texto se lea bien sobre cualquier imagen */
+    position: relative;
+}
+.category-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.4); /* Fondo blanco semitransparente */
+    z-index: 1;
+}
+.category-item span {
+    position: relative; /* Para que el texto esté por encima de la capa semitransparente */
+    z-index: 2;
+    font-weight: 700; /* Hacemos el texto un poco más grueso para que resalte */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3); /* Sombra al texto para mejor legibilidad */
+}
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1>Electrodomésticos</h1>
+                <p>Ofertas especiales en electrodomésticos</p>
+                <a href="#contacto" class="cta-button">Comprar por WhatsApp</a>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button id="loginBtn" class="cta-button">Admin</button>
+            <button id="logoutBtn" class="cta-button hidden">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="categoryView" class="category-view hidden">
+            <div class="container">
+                <button id="backToMainBtn" class="cta-button back-button">← Volver a Categorías</button>
+                <h2 id="categoryViewTitle">Productos en:</h2>
+                <div class="product-grid" id="categoryProductGrid"></div>
+            </div>
+        </section>
+
+        <section id="mainView">
+            <section class="categories">
+                <div class="container">
+                    <h2>Nuestras categorías</h2>
+                    <ul class="categories-list" id="categoriesList"></ul>
+                </div>
+            </section>
+
+            <section class="catalog" id="catalogo">
+                <div class="container">
+                    <button id="addProductBtn" class="cta-button add-button hidden">+ Añadir Producto</button>
+                    <h2>Productos destacados</h2>
+                    <div class="product-grid" id="mainProductGrid"></div>
+                </div>
+            </section>
+        </section>
+
+        <section class="contact" id="contacto">
+            <div class="container">
+                <h2>¿Te interesa algo? ¡Hablemos!</h2>
+                <p>Pregúntame por precios, envíos o más detalles sin compromiso.</p>
+                <a href="https://wa.me/5350431247" target="_blank" class="whatsapp-link">Escríbeme por WhatsApp</a>
+            </div>
+        </section>
+    </main>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h3>Inicio de Sesión Administrador</h3>
+            <div class="form-group"><label for="loginPasswordInput">Contraseña</label><input type="password" id="loginPasswordInput" placeholder="Introduce tu contraseña"></div>
+            <p id="loginErrorMessage" class="error-message hidden">Credencial inválida</p>
+            <div class="modal-buttons"><button id="confirmLoginBtn" class="cta-button confirm-btn">Iniciar Sesión</button><button id="cancelLoginBtn" class="cta-button cancel-btn">Cancelar</button></div>
+        </div>
+    </div>
+
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <h3>Añadir Nuevo Producto</h3>
+            <div class="form-group"><label for="newProductName">Nombre</label><input type="text" id="newProductName"></div>
+            <div class="form-group"><label for="newProductDescription">Descripción</label><textarea id="newProductDescription" rows="4"></textarea></div>
+            <div class="form-group"><label for="newProductPrice">Precio</label><input type="number" id="newProductPrice" step="0.01"></div>
+            <div class="form-group"><label for="newProductCategory">Categoría</label><select id="newProductCategory"></select></div>
+            <div class="form-group">
+                <div class="discount-group"><input type="checkbox" id="newProductHasDiscount"><label for="newProductHasDiscount">¿Tiene descuento?</label></div>
+                <input type="text" id="newProductDiscountText" class="hidden" placeholder="Ej: 50% DESCUENTO">
+            </div>
+            <div class="modal-buttons"><button id="confirmAddBtn" class="cta-button confirm-btn">Seleccionar Imagen y Añadir</button><button id="cancelAddBtn" class="cta-button cancel-btn">Cancelar</button></div>
+        </div>
+    </div>
+
+    <div id="actionModal" class="modal">
+        <div class="modal-content">
+            <h3>¿Qué quieres hacer?</h3>
+            <div class="modal-buttons">
+                <button id="updateImageBtn" class="update-btn">Actualizar Imagen</button>
+                <button id="editDetailsBtn" class="edit-btn">Editar Detalles</button>
+                <button id="deleteProductBtn" class="delete-btn">Eliminar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <h3>Editar Detalles del Producto</h3>
+            <div class="form-group"><label for="editProductName">Nombre</label><input type="text" id="editProductName"></div>
+            <div class="form-group"><label for="editProductDescription">Descripción</label><textarea id="editProductDescription" rows="4"></textarea></div>
+            <div class="form-group"><label for="editProductPrice">Precio</label><input type="number" id="editProductPrice" step="0.01"></div>
+            <div class="form-group"><label for="editProductCategory">Categoría</label><select id="editProductCategory"></select></div>
+            <div class="form-group">
+                <div class="discount-group"><input type="checkbox" id="editProductHasDiscount"><label for="editProductHasDiscount">¿Tiene descuento?</label></div>
+                <input type="text" id="editProductDiscountText" class="hidden" placeholder="Ej: 50% DESCUENTO">
+            </div>
+            <div class="modal-buttons"><button id="saveEditBtn" class="cta-button confirm-btn">Guardar Cambios</button><button id="cancelEditBtn" class="cta-button cancel-btn">Cancelar</button></div>
+        </div>
+    </div>
+
+    <div id="editCategoryModal" class="modal">
+        <div class="modal-content">
+            <h3>Editar Icono de Categoría</h3>
+            <div class="form-group"><label for="categoryName">Nombre de la Categoría</label><input type="text" id="categoryName" readonly></div>
+            <div class="form-group"><label for="categoryIcon">URL del Icono</label><input type="text" id="categoryIcon" placeholder="https://..."></div>
+            <div class="modal-buttons"><button id="saveCategoryBtn" class="cta-button confirm-btn">Guardar Icono</button><button id="cancelCategoryBtn" class="cta-button cancel-btn">Cancelar</button></div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+
+    <footer class="footer"><div class="container"><p>&copy; 2024 Mi Marca. Todos los derechos reservados.</p></div></footer>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- ELEMENTOS DEL DOM ---
+            const loginBtn = document.getElementById('loginBtn'); const logoutBtn = document.getElementById('logoutBtn');
+            const addProductBtn = document.getElementById('addProductBtn'); const mainProductGrid = document.getElementById('mainProductGrid'); const categoryProductGrid = document.getElementById('categoryProductGrid'); const categoriesList = document.getElementById('categoriesList');
+            const fileInput = document.getElementById('fileInput');
+            // Modales
+            const actionModal = document.getElementById('actionModal'); const addProductModal = document.getElementById('addProductModal'); const editProductModal = document.getElementById('editProductModal'); const editCategoryModal = document.getElementById('editCategoryModal'); const loginModal = document.getElementById('loginModal');
+            // Botones
+            const updateImageBtn = document.getElementById('updateImageBtn'); const deleteProductBtn = document.getElementById('deleteProductBtn'); const editDetailsBtn = document.getElementById('editDetailsBtn');
+            const confirmAddBtn = document.getElementById('confirmAddBtn'); const cancelAddBtn = document.getElementById('cancelAddBtn');
+            const saveEditBtn = document.getElementById('saveEditBtn'); const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const saveCategoryBtn = document.getElementById('saveCategoryBtn'); const cancelCategoryBtn = document.getElementById('cancelCategoryBtn');
+            const confirmLoginBtn = document.getElementById('confirmLoginBtn'); const cancelLoginBtn = document.getElementById('cancelLoginBtn');
+            // Inputs
+            const newProductNameInput = document.getElementById('newProductName'); const newProductDescriptionInput = document.getElementById('newProductDescription'); const newProductPriceInput = document.getElementById('newProductPrice'); const newProductCategorySelect = document.getElementById('newProductCategory');
+            const editProductNameInput = document.getElementById('editProductName'); const editProductDescriptionInput = document.getElementById('editProductDescription'); const editProductPriceInput = document.getElementById('editProductPrice'); const editProductCategorySelect = document.getElementById('editProductCategory');
+            const loginPasswordInput = document.getElementById('loginPasswordInput');
+            const loginErrorMessage = document.getElementById('loginErrorMessage');
+            const categoryNameInput = document.getElementById('categoryName'); const categoryIconInput = document.getElementById('categoryIcon');
+            const newProductHasDiscountCheckbox = document.getElementById('newProductHasDiscount'); const newProductDiscountTextInput = document.getElementById('newProductDiscountText');
+            const editProductHasDiscountCheckbox = document.getElementById('editProductHasDiscount'); const editProductDiscountTextInput = document.getElementById('editProductDiscountText');
+            const backToMainBtn = document.getElementById('backToMainBtn'); const mainView = document.getElementById('mainView'); const categoryView = document.getElementById('categoryView'); const categoryViewTitle = document.getElementById('categoryViewTitle');
+
+            let currentCardElement = null; let currentCategoryElement = null; let adminPassword = sessionStorage.getItem('adminPassword'); let pendingNewProductData = null; let allCategories = [];
+
+            // --- FUNCIONES DE UI Y AUTENTICACIÓN ---
+            function showAdminUI() { document.body.classList.add('admin-mode'); loginBtn.classList.add('hidden'); logoutBtn.classList.remove('hidden'); addProductBtn.classList.remove('hidden'); }
+            function hideAdminUI() { document.body.classList.remove('admin-mode'); loginBtn.classList.remove('hidden'); logoutBtn.classList.add('hidden'); addProductBtn.classList.add('hidden'); }
+            async function login(p) {
+                try { const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: p }) }); const d = await r.json();
+                    if (d.success) { sessionStorage.setItem('adminPassword', p); adminPassword = p; showAdminUI(); loginModal.style.display = 'none'; loginPasswordInput.value = ''; loginErrorMessage.classList.add('hidden'); }
+                    else { loginErrorMessage.classList.remove('hidden'); loginPasswordInput.value = ''; loginPasswordInput.focus(); }
+                } catch (e) { loginErrorMessage.innerText = 'Error de conexión. Inténtalo de nuevo.'; loginErrorMessage.classList.remove('hidden'); }
+            }
+            function logout() { sessionStorage.removeItem('adminPassword'); adminPassword = null; hideAdminUI(); }
+            loginBtn.addEventListener('click', () => { loginModal.style.display = 'flex'; loginPasswordInput.focus(); loginErrorMessage.classList.add('hidden'); loginErrorMessage.innerText = 'Credencial inválida'; });
+            confirmLoginBtn.addEventListener('click', () => { const p = loginPasswordInput.value; if (p) login(p); else alert('Por favor, introduce la contraseña.'); });
+            cancelLoginBtn.addEventListener('click', () => { loginModal.style.display = 'none'; loginPasswordInput.value = ''; });
+            loginPasswordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmLoginBtn.click(); });
+            logoutBtn.addEventListener('click', logout);
+
+            // --- LÓGICA DE VISTAS ---
+            function showMainView() { mainView.classList.remove('hidden'); categoryView.classList.add('hidden'); }
+            function showCategoryView(categoryName) { mainView.classList.add('hidden'); categoryView.classList.remove('hidden'); categoryViewTitle.innerText = `Productos en: ${categoryName}`; renderProducts(categoryProductGrid, `?category=${encodeURIComponent(categoryName)}`); }
+            backToMainBtn.addEventListener('click', showMainView);
+// --- LÓGICA PARA RENDERIZAR Y GESTIONAR CATEGORÍAS (ACTUALIZADA) ---
+async function renderCategories() {
+    try {
+        const response = await fetch('/api/categories');
+        const categories = await response.json();
+        categoriesList.innerHTML = '';
+        categories.forEach(cat => {
+            const li = document.createElement('li');
+            li.className = 'category-item';
+            li.dataset.name = cat.name;
+
+            // CAMBIO CLAVE: Usamos la URL como imagen de fondo en lugar de una etiqueta <img>
+            li.style.backgroundImage = `url('${cat.icon}')`;
+            
+            // El texto ahora va dentro de un <span> para que se lea bien sobre la imagen
+            li.innerHTML = `<span>${cat.name}</span>`;
+            
+            categoriesList.appendChild(li);
+        });
+    } catch (error) {
+        console.error('Error al cargar categorías:', error);
+    }
+}
+
+            // --- LÓGICA DE PRODUCTOS ---
+            async function renderProducts(targetGrid, queryString = '') { try { const response = await fetch(`/api/products${queryString}`); let products = await response.json(); products.sort((a, b) => { if (a.price !== b.price) return a.price - b.price; return b.views - a.views; }); targetGrid.innerHTML = ''; products.forEach(product => { const card = document.createElement('div'); card.className = 'product-card'; card.dataset.id = product.id; card.dataset.category = product.category; let discountBadge = ''; if (product.discount) { discountBadge = `<div class="discount-badge">${product.discount}</div>`; } let priceTag = `<div class="price-tag">$${product.price.toFixed(2)}</div>`; card.innerHTML = `${discountBadge}${priceTag}<img class="product-image" src="${product.image}" alt="${product.title}"><h3>${product.title}</h3><p>${product.description}</p>`; targetGrid.appendChild(card); }); } catch (error) { console.error('Error al cargar productos:', error); } }
+            function handleImageFile(f) { return new Promise((resolve, reject) => { if (f && f.type.startsWith('image/')) { const r = new FileReader(); r.onload = e => resolve(e.target.result); r.onerror = reject; r.readAsDataURL(f); } else { reject(new Error('Archivo no válido')); } }); }
+            function toggleDiscountInput(checkbox, textInput) { if (checkbox.checked) { textInput.classList.remove('hidden'); } else { textInput.classList.add('hidden'); textInput.value = ''; } }
+            newProductHasDiscountCheckbox.addEventListener('change', () => toggleDiscountInput(newProductHasDiscountCheckbox, newProductDiscountTextInput));
+            editProductHasDiscountCheckbox.addEventListener('change', () => toggleDiscountInput(editProductHasDiscountCheckbox, editProductDiscountTextInput));
+            
+            // --- EVENT LISTENERS DE PRODUCTOS ---
+            addProductBtn.addEventListener('click', () => { addProductModal.style.display = 'flex'; });
+            confirmAddBtn.addEventListener('click', () => { const title = newProductNameInput.value.trim(); const description = newProductDescriptionInput.value.trim(); const price = parseFloat(newProductPriceInput.value); const category = newProductCategorySelect.value; if (!title || !description || isNaN(price) || !category) { alert('Rellena todos los campos correctamente.'); return; } let discount = null; if (newProductHasDiscountCheckbox.checked) { discount = newProductDiscountTextInput.value.trim(); if (!discount) { alert('Si activas el descuento, debes escribir el texto.'); return; } } pendingNewProductData = { title, description, price, category, discount, views: 0 }; addProductModal.style.display = 'none'; fileInput.click(); });
+            cancelAddBtn.addEventListener('click', () => { addProductModal.style.display = 'none'; newProductNameInput.value=''; newProductDescriptionInput.value=''; newProductPriceInput.value=''; newProductHasDiscountCheckbox.checked = false; newProductDiscountTextInput.value=''; newProductDiscountTextInput.classList.add('hidden'); });
+
+            // CORREGIDO: Añadido listener para ambas grids
+            const handleProductCardClick = (e) => { if (adminPassword && e.target.classList.contains('product-image')) { currentCardElement = e.target.closest('.product-card'); actionModal.style.display = 'flex'; } };
+            mainProductGrid.addEventListener('click', handleProductCardClick);
+            categoryProductGrid.addEventListener('click', handleProductCardClick);
+            
+            editDetailsBtn.addEventListener('click', () => { const title = currentCardElement.querySelector('h3').innerText; const description = currentCardElement.querySelector('p').innerText; const priceText = currentCardElement.querySelector('.price-tag').innerText; const category = currentCardElement.dataset.category; editProductNameInput.value = title; editProductDescriptionInput.value = description; editProductPriceInput.value = priceText.replace('$', ''); editProductCategorySelect.value = category; const discountBadge = currentCardElement.querySelector('.discount-badge'); if (discountBadge) { editProductHasDiscountCheckbox.checked = true; editProductDiscountTextInput.value = discountBadge.innerText; editProductDiscountTextInput.classList.remove('hidden'); } else { editProductHasDiscountCheckbox.checked = false; editProductDiscountTextInput.value = ''; editProductDiscountTextInput.classList.add('hidden'); } actionModal.style.display = 'none'; editProductModal.style.display = 'flex'; });
+            saveEditBtn.addEventListener('click', async () => { const id = currentCardElement.dataset.id; const title = editProductNameInput.value.trim(); const description = editProductDescriptionInput.value.trim(); const price = parseFloat(editProductPriceInput.value); const category = editProductCategorySelect.value; if (!title || !description || isNaN(price) || !category) { alert('Rellena todos los campos correctamente.'); return; } let discount = null; if (editProductHasDiscountCheckbox.checked) { discount = editProductDiscountTextInput.value.trim(); if (!discount) { alert('Si activas el descuento, debes escribir el texto.'); return; } } try { await fetch(`/api/products/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPassword }, body: JSON.stringify({ title, description, price, category, discount }) }); if (categoryView.classList.contains('hidden')) { renderProducts(mainProductGrid); } else { renderProducts(categoryProductGrid, `?category=${encodeURIComponent(category)}`); } editProductModal.style.display = 'none'; } catch (error) { alert('Error al guardar los cambios.'); } });
+            cancelEditBtn.addEventListener('click', () => { editProductModal.style.display = 'none'; });
+            
+            updateImageBtn.addEventListener('click', () => { actionModal.style.display = 'none'; fileInput.click(); });
+            deleteProductBtn.addEventListener('click', async () => { if (currentCardElement && confirm('¿Estás seguro de que quieres eliminar este producto?')) { const id = currentCardElement.dataset.id; try { await fetch(`/api/products/${id}`, { method: 'DELETE', headers: { 'x-admin-password': adminPassword } }); if (categoryView.classList.contains('hidden')) { renderProducts(mainProductGrid); } else { const category = currentCardElement.dataset.category; renderProducts(categoryProductGrid, `?category=${encodeURIComponent(category)}`); } } catch (e) { alert('Error al eliminar el producto.'); } } actionModal.style.display = 'none'; });
+            fileInput.addEventListener('change', async (e) => { const file = e.target.files[0]; if (!file) return; try { const imageSrc = await handleImageFile(file); let url = '/api/products', method = 'POST', body = {}; if (currentCardElement) { url = `/api/products/${currentCardElement.dataset.id}`; method = 'PUT'; body = { image: imageSrc }; } else if (pendingNewProductData) { body = { image: imageSrc, ...pendingNewProductData }; } else { return; } await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPassword }, body: JSON.stringify(body) }); currentCardElement = null; pendingNewProductData = null; if (categoryView.classList.contains('hidden')) { renderProducts(mainProductGrid); } else { const category = pendingNewProductData.category; renderProducts(categoryProductGrid, `?category=${encodeURIComponent(category)}`); } e.target.value = ''; } catch (error) { alert('Ocurrió un error al procesar la imagen.'); } });
+
+            window.addEventListener('click', (e) => { if (e.target === actionModal) actionModal.style.display = 'none'; if (e.target === addProductModal) addProductModal.style.display = 'none'; if (e.target === editProductModal) editProductModal.style.display = 'none'; if (e.target === editCategoryModal) editCategoryModal.style.display = 'none'; if (e.target === loginModal) loginModal.style.display = 'none'; });
+
+            if (adminPassword) showAdminUI();
+            renderCategories();
+            renderProducts(mainProductGrid);
+        });
+    </script>
+</body>
+</html>
